@@ -1,0 +1,77 @@
+# Vibe Translate (AI 바이브 번역)
+
+한국어 유튜브 영상의 대본을 **영어 자막 · 한·영 이중자막 · 제목·설명**으로, 원하면 **최대 42개 언어 자막**까지 만들어 주는 Claude Code 플러그인이에요.
+일반 번역기처럼 문장을 한 번에 옮기지 않고, 의도 파악 → 번역 → 검수 → 글자수 → 역번역 → 최종 판정을 서브에이전트가 단계별로 나눠 맡아요. 중간에 필요한 확인은 채팅창에서 **한국어로, 클릭해서** 고르면 돼요.
+
+| 플러그인 | 하는 일 | 설치 |
+|---|---|---|
+| **vibe-translate** | 한→영 자막 팀 (작업자 8명): 영어 자막, 이중자막, 제목·설명 | 필수 |
+| **multi-language** | 영어 → 다국어 팀 (작업자 5명): 42개 언어 자막, 언어별 제목·설명, 유튜브 업로드 순서 폴더 | 선택 (vibe-translate 먼저) |
+
+## 준비물
+
+- Claude 구독 (Pro 이상, Claude Code 사용 가능)
+- VS Code + Claude Code 확장
+- Python 3 (없으면 처음 실행할 때 설치를 도와줘요)
+- 영상마다 파일 4개
+  - **대본 1개**: 이미 올린 영상은 유튜브 "더보기" → "스크립트 표시"를 시간째 복사해 `.txt`로 저장 / 올리기 전(Windows)은 [Whisper 키트](whisper-kit.zip)로 `.srt` 만들기 / CapCut 오디오 추출 → Vrew `.srt`
+  - **Gemini Notebook 파일 3개**: 용어집(`_glossary`), 톤 분석(`_tone-analysis`), 키워드(`_keyword`). 처음 실행하면 작업 폴더에 생기는 `Gemini 프롬프트/`의 `_EN` 프롬프트를 쓰세요.
+
+## 설치 (한 번만)
+
+1. VS Code에서 번역 작업에 쓸 **빈 폴더**를 열어요. ([파일] → [폴더 열기], "작성자를 신뢰합니까?" → 예)
+2. Claude Code 채팅창에 **`/plugins`** 를 입력해 **Manage plugins** 창을 열어요. (`/plugin`이 아니라 끝에 **s**)
+3. **Marketplaces** 탭에서 아래 주소를 추가해요.
+
+```
+soreoung32/vibe-translate-plugin
+```
+
+4. **Plugins** 탭에서 **Vibe Translate** → Install. 다국어도 쓸 거면 **Vibe Translate · Multi-language**도 Install.
+5. 채팅창에 **"처음이에요"** → 작업 폴더(Input, Output, 용어집, Gemini 프롬프트, Whisper 키트)를 만들고 사용법을 안내해요.
+
+<details>
+<summary>Manage plugins 창이 안 열리면 (터미널로 설치, Windows)</summary>
+
+VS Code [터미널] → [새 터미널]에서 차례로:
+
+```
+$c = (Get-ChildItem "$env:USERPROFILE\.vscode\extensions\anthropic.claude-code-*\resources\native-binary\claude.exe" | Select-Object -Last 1).FullName
+& $c plugin marketplace add soreoung32/vibe-translate-plugin
+& $c plugin install vibe-translate@vibe-translate-market
+& $c plugin install multi-language@vibe-translate-market
+```
+
+설치가 끝나면 Claude Code 채팅창을 새로 열어요.
+</details>
+
+## 사용법
+
+1. 파일 4개를 채팅창에 끌어다 놓고 **"번역해줘"** (또는 `Input/<영상제목>/`에 넣고 `/vibe-translate`)
+2. 중간 질문은 클릭해서 고르기 (말로 설명하고 싶으면 "기타")
+3. 끝나면 `Output/<영상제목>/`에 4개 파일: `_en.srt`(영어 자막), `_이중자막.srt`(한국어 위·영어 아래), `_제목설명.md`, `_리포트.md`
+4. 다른 언어: **"다국어로 번역해줘"** 또는 `/multi-language` → 전체 42개 / 추천 9개 / 직접 입력 중 선택 → `multi-language result/<영상제목>/_youtube-upload/`에 유튜브 스튜디오 순서로 정리
+
+> 슬래시 명령이 목록에 `/vibe-translate:vibe-translate`처럼 보일 수 있어요. 같은 명령이에요. "번역해줘", "다국어로 번역해줘"처럼 말로 해도 실행돼요.
+
+자주 쓰는 말: "이어서 해줘"(멈춘 단계부터) · "전부 번역해줘"(Input의 영상 전부) · "블록 5 이렇게 바꿔줘" · "정밀 모드로 번역해줘"(다른 AI로 교차 역번역) · "Whisper 키트 설치해줘"
+
+## 작업자
+
+**/vibe-translate** (한→영): intent-reader 의도 파악가 → translator 번역가(1차 중립 · 2차 톤) → reviewer 검수자(9가지 기준) → line-tailor 글자수 편집자(초당 17자 · 블록당 84자) → back-translator 역번역가(원문 없이 영→한) → vibe-translator 바이브번역가(의도 대조 판정, 최대 3회) → dual-sub-designer 이중자막 배치 + title-maker 제목·설명 작가
+
+**/multi-language** (영→다국어): context-builder(영상당 1번) → linguist(언어당 1번, 42개 기본 프로필 포함) → localizer(영상×언어) → language-specialist(질문에 대신 답) → back-checker(먼저 역번역 후 대조, 모두 통과해야 저장, 최대 3회)
+
+## 업데이트
+
+`/plugins` → **Marketplaces** 탭 → vibe-translate-market 새로고침. 작업 폴더의 Input·Output·용어집·`CLAUDE.md`(채널 정보)는 그대로 남고, 스크립트와 참고 문서만 새 버전으로 바뀌어요.
+
+## 알아 둘 점
+
+- 번역은 내 Claude 구독 사용량 안에서 돌아가요. 영상이 길거나 언어가 많으면 한도에 걸려 멈출 수 있어요. 한도가 풀린 뒤 "이어서 해줘".
+- multi-language 작업자는 Opus 모델을 써서 사용량이 많아요. 언어 수를 나눠서 돌리는 걸 권해요.
+- 원본 파일은 고치거나 지우지 않아요. 작업 폴더 `Input/`에 복사해서 써요.
+
+## 라이선스
+
+MIT
