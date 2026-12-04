@@ -3,8 +3,8 @@
 vibe_status.py - 영상별 번역 진행 상황을 보고 "다음에 할 단계"를 알려주는 스크립트 (Python 표준 라이브러리만 사용)
 
 사용법 (작업 폴더에서 실행)
-  python3 .claude/skills/vibe-translate/scripts/vibe_status.py              ← Input/ 아래 모든 영상 (만든 순서대로)
-  python3 .claude/skills/vibe-translate/scripts/vibe_status.py <영상제목>   ← 영상 하나만
+  python3 .claude/scripts/vibe_status.py              ← Input/ 아래 모든 영상 (만든 순서대로)
+  python3 .claude/scripts/vibe_status.py <영상제목>   ← 영상 하나만
 
 하는 일
   - Input/<영상제목>/ 안의 파일을 이름 끝부분으로 종류(스크립트·톤 분석·용어집·키워드·의도)를 알아본다.
@@ -166,7 +166,8 @@ def later_step(dr, out, outs):
     if not has(dr, "04_fitted.srt"):
         return "4단계", "line-tailor (04_revised.srt 길이 검사)"
     if not has(dr, "05_back_translation.md"):
-        return "5단계", "back-translator (04_fitted.srt의 영어만 전달)"
+        return "5단계", ("back-translator (04_fitted.srt의 영어만 전달)"
+                        + ("" if has(dr, "08_title_options.md") else " + title-maker 1단계 (한 메시지에서 동시에)"))
 
     rounds = sorted(int(m.group(1)) for p in glob.glob(os.path.join(dr, "06_judgment_r*.md"))
                     if (m := re.search(r"06_judgment_r(\d+)\.md$", p)))
@@ -188,12 +189,12 @@ def later_step(dr, out, outs):
 
     todo = []
     if not (has(out, outs[0]) and has(out, outs[1])):
-        todo.append("dual-sub-designer")
+        todo.append("dual_sub_layout.py 실행 (확인할 블록이 나오면 그 블록만 dual-sub-designer)")
     if not has(out, outs[2]):
         todo.append("title-maker" + (" 2단계 (08_title_options.md 제목 선택 받기)" if has(dr, "08_title_options.md") else " 1단계"))
     if not has(out, outs[3]):
         todo.append("리포트 없음 → vibe-translator에게 리포트 저장 요청")
-    return "7단계", " + ".join(todo) + " (dual-sub-designer와 title-maker는 동시에)"
+    return "7단계", " + ".join(todo)
 
 
 def main():

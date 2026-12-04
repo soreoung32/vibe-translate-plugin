@@ -1,0 +1,21 @@
+{
+  "name": "tts-dub",
+  "displayName": "Vibe Translate · TTS Dub",
+  "version": "1.0.0",
+  "description": "번역한 자막의 TTS 원고를 ElevenLabs에서 복제한 내 목소리로 읽어, 유튜브 영상 길이와 샘플 단위까지 똑같은 다국어 더빙 오디오(WAV)를 만드는 팀(작업자 12명). 원본 영상의 톤에 맞춰 감정 태그를 넣어요. vibe-translate와 같은 작업 폴더에서 써요.",
+  "author": {
+    "name": "Jeongseoyoung",
+    "url": "https://github.com/soreoung32"
+  },
+  "homepage": "https://github.com/soreoung32/vibe-translate-plugin",
+  "repository": "https://github.com/soreoung32/vibe-translate-plugin",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "youtube",
+    "dubbing",
+    "tts",
+    "elevenlabs",
+    "voice-clone",
+    "audio-track"
+  ]
+}

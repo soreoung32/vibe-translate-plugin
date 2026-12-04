@@ -1,0 +1,21 @@
+{
+  "_note": "낭독 목소리 설정. 크리에이터가 ElevenLabs에서 Professional Voice Cloning으로 만든 본인 목소리 하나만 쓴다. 처음 /tts-dub 때 크리에이터가 알려 준 목소리 이름(예: ME)을 voice-director가 계정에서 찾아 voice_id를 채운다. 이름이 바뀌면 채팅에서 알려 주면 된다.",
+  "my_voice": {
+    "voice_name": "",
+    "voice_name_note": "크리에이터가 ElevenLabs에서 만든 본인 복제 보이스의 이름(예: ME). 처음 한 번 채팅으로 알려 주면 여기에 적힌다.",
+    "voice_id": "",
+    "engine": "elevenlabs_mcp",
+    "is_clone": true,
+    "model": "eleven_v4",
+    "fallback_model": "eleven_v3",
+    "model_note": "감정 태그([excited] 등)를 읽는 eleven_v4(거부되면 eleven_v3). eleven_multilingual_v2는 태그를 글자로 읽어 버리므로 태그본에 쓰지 않는다.",
+    "mcp": {
+      "server": "claude.ai ElevenLabs",
+      "list_voices_tool": "mcp__claude_ai_ElevenLabs__creative_list_voices",
+      "tts_tool": "mcp__claude_ai_ElevenLabs__creative_generate_speech",
+      "usage_tool": "mcp__claude_ai_ElevenLabs__account_get_usage",
+      "output_note": "creative_generate_speech는 생성만 시작함 -> flow_id·session_ids로 creative_get_flow_run_status 폴링 -> URL(mp3) 다운로드. speed·stability 등은 받지 않음(보이스 기본값). generations_count는 1(재시도 금지, 다시 보내면 다시 과금). estimate_only: true로 부르면 크레딧만 미리 알려 줌(무료)."
+    },
+    "languages": []
+  }
+}

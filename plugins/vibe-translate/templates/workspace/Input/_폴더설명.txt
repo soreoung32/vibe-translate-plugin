@@ -10,5 +10,6 @@ Input/<영상제목>/
   <영상제목>_glossary.md (Gemini Notebook, 용어집)
   <영상제목>_keyword.md (Gemini Notebook, 톤 키워드 5개)
   _의도.md (선택: 내가 직접 쓰는 의도 메모)
+  원본 영상 .mp4 (선택: 더빙 오디오 /tts-dub을 만들 때만 필요. 인트로·아웃트로 소리를 여기서 가져와요)
 
 예: Input/ep12/ep12_transcript.txt, Input/ep12/ep12_keyword.md

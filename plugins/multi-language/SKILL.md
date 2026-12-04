@@ -17,14 +17,17 @@ argument-hint: "[영상제목] [언어 또는 '전체'|'추천']  (비우면 다
 | 작업자 | `multi-language:localizer` | 영상×언어마다. 번역(translate)과 지시받은 블록만 고치기(revise). 모르면 추측하지 않고 질문 파일에 적음 |
 | 작업자 | `multi-language:language-specialist` | localizer의 질문에 그 언어 전문가로서 답 (크리에이터 대신) |
 | 작업자 | `multi-language:back-checker` | 원문을 보기 전에 먼저 역번역 → SOURCE_EN·의도와 대조 → 모든 블록 ✅일 때만 최종 SRT 저장 |
-| 규칙 | `<P>/multi-language-reference/working-principles.md` → 작업 폴더 `multi-language-reference/` | 모든 작업자와 팀장이 따르는 원칙(§1~§14). **시작할 때 끝까지 읽어** |
+| 규칙 | `<P>/multi-language-reference/working-principles.md` → 작업 폴더 `multi-language-reference/` | 모든 작업자와 팀장이 따르는 원칙(§1~§15). **시작할 때 끝까지 읽어** |
 | 규칙 | `multi-language-reference/language-config.md` | 번역 대상 42개 언어, 티어, 변종, 프로필 이름, 뺀 언어 4개, YouTube 스튜디오 업로드 순서 |
 | 규칙 | `multi-language-reference/selection-procedure.md` | 크리에이터에게 언어를 묻는 방법, 저장된 선택 |
 | 데이터 | `language-profiles/*.md` | 언어별 프로필 (42개 기본 제공 + linguist가 새로 만든 것. 영상마다 다시 만들지 않음) |
 | 스크립트 | `.claude/scripts/multilang_check.py` | 블록 수·타임코드·글자 수·CPS 검사 (팀장이 실행) |
 | 스크립트 | `.claude/scripts/youtube_upload_order.py` | YouTube 스튜디오 순서로 업로드 폴더 복사 |
-| 결과 | `multi-language result/<영상제목>/` | `_context/`, 언어별 폴더(`<English> (<한국어>)/`, 중간 파일은 `_work/`), `_youtube-upload/` |
+| 스크립트 | `.claude/scripts/tts_script.py` | TTS 원고: 영어 원고 만들기(`english`), 자막과 다른 블록 찾기(`changed`), 검증된 원고를 타임코드 없는 txt로(`build`) |
+| 결과 | `multi-language result/<영상제목>/` | `_context/`, 언어별 폴더(`<English> (<한국어>)/`, 중간 파일은 `_work/`), `English (영어)/`(영어 TTS 원고만), `_youtube-upload/` |
 | 결과 | `back-checked/<영상제목>/` | 길이·형식 검사 결과 (팀장만 씀) |
+
+**TTS 원고**(오디오용, 타임코드 없는 txt, 줄이지 않은 전체 번역)도 이 스킬이 모든 언어(영어 포함)에 자막과 함께 만들어 (5-T단계).
 
 
 ## 플러그인 경로와 작업 폴더 준비
@@ -32,7 +35,7 @@ argument-hint: "[영상제목] [언어 또는 '전체'|'추천']  (비우면 다
 - 이 스킬은 **multi-language 플러그인**이야. 플러그인 폴더 `<P>` = `${CLAUDE_PLUGIN_ROOT}` (비어 있으면 이 SKILL.md가 있는 폴더 `${CLAUDE_SKILL_DIR}`). 작업자 이름은 위 표처럼 `multi-language:` 가 붙어.
 - **vibe-translate 플러그인과 같은 작업 폴더**에서 써. 작업 폴더에 `CLAUDE.md`와 `Output/`이 없으면 "먼저 vibe-translate 플러그인을 설치하고 `/vibe-translate`로 영어 자막을 확정해 주세요"라고 알리고 멈춰.
 - 시작할 때마다 맨 먼저, 조용히 (Python `shutil`, 경로는 따옴표):
-  1. **항상 덮어쓰기:** `<P>/scripts/*.py` → `.claude/scripts/`, `<P>/multi-language-reference/` → `multi-language-reference/`
+  1. **항상 덮어쓰기:** `<P>/scripts/*.py`(tts_script.py 포함) → `.claude/scripts/`, `<P>/multi-language-reference/` → `multi-language-reference/`
   2. **없는 파일만 복사:** `<P>/language-profiles/*.md` → `language-profiles/` (이미 있는 프로필은 그대로 둬)
   3. 폴더가 없으면 만들기: `multi-language result/`, `back-checked/`
 
@@ -62,7 +65,8 @@ argument-hint: "[영상제목] [언어 또는 '전체'|'추천']  (비우면 다
 | `01_questions.md`만 있고 `01_answers.md` 없음 | 4단계 language-specialist |
 | 답변은 있고 `02_revised_r1.srt` 없음 | 4단계 localizer revise |
 | 마지막 SRT의 검사·역검증 없음 | 5단계 |
-| 최종 SRT 있음 | 끝 (제목·설명만 남았는지 확인) |
+| 최종 SRT 있음, `<영상>_<english-name>_tts.txt` 없음 | 5-T단계 TTS 원고 (`_work/05_tts_*` 마지막 파일을 보고 이어서) |
+| 최종 SRT·TTS 원고 있음 | 끝 (제목·설명만 남았는지 확인) |
 | `_work/`에 일부만 저장됨 | §11: 저장된 파일 확인 후 "finish missing files" |
 
 ## 단계
@@ -74,6 +78,9 @@ argument-hint: "[영상제목] [언어 또는 '전체'|'추천']  (비우면 다
 ### 2단계. 컨텍스트 팩 (context-builder, 영상당 1번)
 - `multi-language result/<영상>/_context/context-pack.md`와 `blocks.json`이 이미 있고 `pack-report.md`가 READY면 다시 만들지 않아.
 - 결과가 NOT_READY면 이유를 한국어로 알리고 멈춰.
+- READY면 영어 TTS 원고를 바로 만들어 (작업자 호출 없음, 이미 있으면 건너뜀):
+  `python ".claude/scripts/tts_script.py" english <영상제목>` → `multi-language result/<영상>/English (영어)/<영상>_english_tts.txt`
+  기준은 SOURCE_EN(검수가 끝난 `04_revised` + 최종 판정에서 고친 곳, 글자수 줄이기 전)이야. `English (영어)/` 폴더는 TTS 원고만 두는 곳이라 번역 대상 언어로 세지 않아.
 
 ### 3단계. 번역 (localizer, mode translate)
 - 지시: 영상제목, 언어(영어·한국어 이름), 프로필 경로, 언어 폴더, mode translate.
@@ -96,9 +103,21 @@ argument-hint: "[영상제목] [언어 또는 '전체'|'추천']  (비우면 다
    ```
    블록 수·타임코드가 다르면 localizer revise(length-fix)로 그 블록만 고친 뒤 다시 검사.
 2. back-checker: 검사할 SRT, 회차 N, 검사 결과 경로를 넘겨 → `_work/03_backtranslation_r<N>.srt`, `03_backcheck_r<N>.md`.
-3. ✅면 back-checker가 언어 폴더에 최종 SRT를 저장해. 끝.
+3. ✅면 back-checker가 언어 폴더에 최종 SRT를 저장해. 그 언어는 바로 5-T단계로.
 4. 🔁면 localizer revise(`back-check-fix`, 🔁 블록 번호와 고칠 지시) → 1로 돌아가 N+1회차.
 5. 3회차에도 🔁면 **UNRESOLVED**: 최종 파일 없이 크리에이터에게 블록 번호, 문제(한국어), 제안한 수정(한국어 설명)을 보여주고 ① 제안대로 한 번 더 ② 이 언어는 이번에 빼기 중에서 고르게 해.
+
+### 5-T단계. TTS 원고 (자막 ✅ 뒤, 언어마다, 최대 3회차) — working-principles §15
+자막은 읽기 속도 때문에 SOURCE_EN보다 많이 줄어 있어(보통 30~40%). 그걸로 만든 오디오는 영상보다 짧아지니까, TTS 원고는 줄이지 않은 전체 번역을 따로 만들어.
+1. localizer mode tts: 검증된 최종 자막 SRT 경로, 프로필, 언어 폴더를 넘겨 → `_work/05_tts_translation.srt`, `05_tts_notes.md`. 자막에서 정한 존댓말·용어·전문가 답변은 그대로 쓰고, 줄인 내용만 되살려. 질문 파일은 없어.
+2. 팀장이 자막과 다른 블록을 찾아:
+   `python ".claude/scripts/tts_script.py" changed "<TTS SRT>" "<최종 자막 SRT>"` → `IDS:` 줄
+   바뀐 블록이 0개면 역검증 없이 4로.
+3. back-checker mode tts: 검사할 TTS SRT, 회차 N, 최종 자막 SRT, 바뀐 블록 번호를 넘겨 → `_work/05_tts_backtranslation_r<N>.srt`, `05_tts_backcheck_r<N>.md`. 길이는 검사하지 않고, 빠진 내용(omission)과 뜻·의도·감정·용어를 봐.
+   - 🔁면 localizer mode tts-fix(고칠 블록 번호와 지시) → `05_tts_revised_r<N>.srt` → 2로 돌아가 N+1회차.
+   - 3회차에도 🔁면 자막처럼 UNRESOLVED로 크리에이터에게 ① 제안대로 한 번 더 ② 이 언어 TTS 원고는 이번에 빼기 중에서 고르게 해 (자막은 그대로 유지).
+4. ✅면 back-checker가 `tts_script.py build`로 저장해 → `<언어 폴더>/<영상>_<english-name>_tts.txt` (타임코드·번호 없음, 한 블록 = 한 줄) + `_work/05_tts_final_textonly.md`(텍스트만 있는 사본, txt와 같은 내용) + `_work/05_tts_final_timecoded.md`(타임코드 있는 사본). 2에서 바뀐 블록이 0개였으면 팀장이 같은 명령으로 직접 저장해.
+- TTS 원고 `.txt`는 `youtube_upload_order.py`가 가져가지 않아 (업로드 폴더에는 자막 SRT와 제목·설명만 들어가).
 
 ### 동시 실행 (§12)
 - 한 언어 안의 단계는 차례대로, 언어끼리는 동시에 돌려도 돼. tier 단위로 시작하고 한 번에 최대 10개.
@@ -106,7 +125,7 @@ argument-hint: "[영상제목] [언어 또는 '전체'|'추천']  (비우면 다
 - 사용량 한도(429)에 걸리면 멈춘 언어와 단계를 적어 두고, 크리에이터에게 "한도가 풀린 뒤 '다국어 이어서 해줘'라고 해 주세요"라고 알려.
 - 호출이 실패하면 §11: `_work/`에 저장된 것부터 확인하고, 일부만 있으면 "finish missing files", 아무것도 없으면 한 번 다시.
 
-### 6단계. 언어별 제목·설명 (CLAUDE.md §10)
+### 6단계. 언어별 제목·설명 (`multi-language-reference/title-description-procedure.md`)
 - 자막이 끝난 언어부터, 원문 `Output/<영상>/<영상>_제목설명.md`(English Title·Description이 번역 기준, 한국어는 의도 확인용)와 `_context/context-pack.md`를 기준으로 진행.
 - localizer가 4~5개 언어씩 묶어 `<언어 폴더>/_work/04_title_description.md` → back-checker 판정 `04_title_description_backcheck_r<N>.md` → 🔁면 지적된 문장만 고쳐 `04_title_description_r<N>.md` (최대 3회차).
 - 제목: 영어 제목의 핵심 문장만(괄호 ( ), 【 】, ｜ 뒤 덧붙임 빼기), 100자 이하, 핵심은 앞 60자 안, 과장·낚시 금지. 설명: 영어와 같은 구조(첫 두 줄 요약, 이야기, 챕터, 해시태그), 챕터 시간은 그대로, 해시태그는 그 언어에서 실제로 쓰는 3~5개.
@@ -117,6 +136,7 @@ argument-hint: "[영상제목] [언어 또는 '전체'|'추천']  (비우면 다
 - `python ".claude/scripts/youtube_upload_order.py" <영상제목>` → `multi-language result/<영상>/_youtube-upload/<순서>_<YouTube 표시 이름>/` (원본 폴더는 그대로, 복사만).
 
 ## 끝나면 (크리에이터에게 한국어로)
+- TTS 원고: 만든 언어 수(영어 포함), 언어별 글자 수(자막 대비 몇 % 늘었는지), 3회차에도 안 풀린 언어
 - 언어별 결과: ✅ 언어 수, 회차, 업로드 폴더 위치, 빠진 파일
 - 언어별 제목 (한국어 재번역 포함), 고친 곳
 - 원어민 검토를 권하는 언어·블록(`native_review`), `intent_flag` 목록, UNRESOLVED 언어

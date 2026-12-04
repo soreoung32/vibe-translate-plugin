@@ -1,8 +1,8 @@
 {
   "name": "vibe-translate-market",
-  "description": "Vibe Translate(AI 바이브 번역): 한국어 유튜브 영상 → 영어 자막·이중자막 → 다국어 자막",
+  "description": "Vibe Translate(AI 바이브 번역): 한국어 유튜브 영상 → 영어 자막·이중자막 → 다국어 자막 → 내 목소리 다국어 더빙",
   "owner": {
-    "name": "ddaengbeol"
+    "name": "Jeongseoyoung"
   },
   "plugins": [
     {
@@ -13,7 +13,12 @@
     {
       "name": "multi-language",
       "source": "./plugins/multi-language",
-      "description": "영어 → 다국어 자막·제목·설명 팀(작업자 5명), 42개 언어 (선택, vibe-translate 먼저 설치)"
+      "description": "영어 → 다국어 자막·제목·설명·TTS 원고 팀(작업자 5명), 42개 언어 (선택, vibe-translate 먼저 설치)"
+    },
+    {
+      "name": "tts-dub",
+      "source": "./plugins/tts-dub",
+      "description": "내 목소리(ElevenLabs 복제) 다국어 더빙 오디오 팀(작업자 12명): 영상 길이에 딱 맞는 WAV (선택, vibe-translate 먼저 설치, ElevenLabs 필요)"
     }
   ]
 }

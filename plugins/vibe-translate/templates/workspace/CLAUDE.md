@@ -60,7 +60,8 @@
 │   └── scripts/                  ← 검사·변환 스크립트 (Python 표준 라이브러리만 사용)
 │       ├── transcript_to_srt.py  대본(타임스탬프 txt·md, SRT, VTT) → 표준 SRT
 │       ├── glossary_merge.py     영상 용어집 → 총 용어집 합치기
-│       └── subtitle_check.py     읽기 속도·글자 수·줄 나눔 검사
+│       ├── subtitle_check.py     읽기 속도·글자 수·줄 나눔 검사
+│       └── dual_sub_layout.py    확정 영어 줄 나눔 + 이중자막 배치 + 검사 (7단계)
 ├── Input/                        ← 크리에이터가 넣는 파일 (영상 1개 = 폴더 1개 = md 4개)
 │   └── <영상제목>/
 │       ├── timestamped-transcript.<md|txt|srt|vtt>   타임스탬프 대본 (유튜브 복사본·Whisper·Vrew)
@@ -69,8 +70,11 @@
 │       └── _keyword.md                 톤 키워드 5개
 ├── Draft/<영상제목>/             ← 작업자들의 중간 결과물
 ├── Output/<영상제목>/            ← 최종 결과물 5개
-└── Glossary/
-    └── glossary.md               ← 총 용어집 (모든 영상 공통)
+├── Glossary/
+│   └── glossary.md               ← 총 용어집 (모든 영상 공통)
+├── Audio files/<영상제목>/       ← /tts-dub 더빙 오디오 (§12)
+├── lib/, assets/, jobs/          ← /tts-dub 계산 스크립트·설정(내 목소리)·작업 기록
+└── Text for TTS/<언어 폴더>/     ← 언어별 TTS 원고 사본 (찾기 쉽게)
 ```
 
 스크립트는 `python3` → `python` → `py` 순서로 실행해. 셋 다 안 되면 크리에이터에게 Python 설치가 필요하다고 알리고 멈춰.
@@ -121,7 +125,7 @@
 ### 1단계. 의도 파악가 (intent-reader)
 
 - 영상 전체를 화자 본인 입장에서 읽고, 블록마다 속뜻·말의 종류·감정 세기·대상을 적은 의도 파일을 만들어 → `Draft/<영상제목>/00_intent.md`
-- 확신도가 낮은 문장만 한국어 선택지로 질문. 답을 받으면 다시 호출(Phase 2)해서 확정해.
+- 확신도가 낮은 문장만 한국어 선택지로 질문. 답을 받으면 팀장이 `00_intent.md`의 그 블록에 답을 직접 적고 "크리에이터 확인"으로 표시해 (작업자를 다시 부르지 않음). 답 하나로 여러 블록의 해석이 바뀔 때만 다시 호출(Phase 2)해.
 
 ### 2단계. 번역가 (translator)
 
@@ -143,6 +147,8 @@
 
 ### 5단계. 역번역가 (back-translator) — 영→한 역번역
 
+back-translator와 title-maker 1단계(제목·설명 후보, 7단계 참고)는 서로 기다릴 필요가 없으니 **한 메시지에서 같이** 호출해.
+
 **back-translator에게는 최종 영어 자막과 장르·상황만 전달하고, 원문과 의도 메모는 절대 넘기지 말 것.**
 
 - 작업 지시에 넣는 것: line-tailor를 거친 영어 자막(`04_fitted.srt` 또는 `06_candidate_r<N>_fitted.srt`의 블록 번호·타임코드·영어 텍스트), 장르·상황 한두 줄, 저장 경로(`Draft/<영상제목>/05_back_translation.md`, 2회차부터 `05_back_translation_r<N>.md`).
@@ -156,17 +162,21 @@
 - 🔁: 고칠 블록마다 크리에이터에게 **① 수정안으로 바꾸기 ② 지금 번역 유지하기**를 물어봐.
   - ①이 하나라도 있으면: `06_candidate_r<N>.srt` → line-tailor(→ `06_candidate_r<N>_fitted.srt`) → back-translator(`05_back_translation_r<N>.md`) → vibe-translator N+1회차.
   - 모두 ②면 "유지(크리에이터 결정)"로 ✅.
+  - 2회차부터는 **영어가 바뀐 블록만** 역번역하고 판정해. back-translator에게는 바뀐 블록과 앞뒤 참고 블록(영어만)을 나눠 보내고, vibe-translator는 나머지 블록의 판정을 이전 회차에서 이어받아.
 - 최대 3회차. 3회차에도 ✅가 안 나오면 Output에 저장하지 말고, 원문과 의도 파일을 같이 점검하자고 크리에이터에게 말해.
 - 취향 수준의 제안은 하지 않아. 역번역만 과장된 경우(영어 자막은 문제없음)는 유지하고 설명만 붙여. 의도 파일의 배경 정보를 자막에 새로 넣지 않아.
 
-### 7단계. ✅ 뒤에 동시에 실행
+### 7단계. ✅ 뒤
 
-두 작업자는 서로 기다릴 필요가 없으니 **한 번에 같이** 호출해.
-
-- **이중자막 배치 에이전트 (dual-sub-designer):** 영어 줄 나눔 + 한국어 위·영어 아래 이중자막 배치. 단어는 하나도 바꾸지 않아 → `Output/<영상제목>/<영상제목>_en.srt`, `<영상제목>_이중자막.srt`, `Draft/<영상제목>/07_layout_report.md`
-  - 단어를 바꾸지 않고는 기준에 못 맞추는 블록이 나오면 그 블록만 4단계 → 5단계 → 6단계로 다시 보내.
-  - dual-sub-designer가 끝나면 팀장이 `Output/<영상제목>/<영상제목>_en.srt`를 같은 폴더에 `<영상제목>_en.txt`로 **그대로 복사**해 (번호·시간·문장까지 SRT와 완전히 같은 내용, 확장자만 .txt). 글자를 새로 쓰거나 고치지 않아. `_en.srt`가 나중에 바뀌면(수정 요청 등) `_en.txt`도 다시 복사해 둘이 항상 같게 해.
-- **제목·설명 작가 (title-maker):** 확정 자막과 영상 내용을 바탕으로 한국어·영어 제목 3쌍 + 한국어·영어 설명 + 해시태그 제안 → `Draft/<영상제목>/08_title_options.md`. 크리에이터가 채팅에서 고르거나 말로 고치면 `Output/<영상제목>/<영상제목>_제목설명.md`에 저장. 자막 파일은 절대 고치지 않아.
+- **이중자막 배치 (스크립트):** `python3 .claude/scripts/dual_sub_layout.py <영상제목>` → 영어 줄 나눔 + 한국어 위·영어 아래 이중자막 배치 + 줄 검사 + 확정본과 글자 대조까지 한 번에 해. 단어는 하나도 바꾸지 않아 → `Output/<영상제목>/<영상제목>_en.srt`, `<영상제목>_en.txt`(`_en.srt`와 완전히 같은 내용), `<영상제목>_이중자막.srt`, `Draft/<영상제목>/07_layout_report.md`
+  - "확인할 블록"이 나오면: 한 블록에 화자가 둘인 경우 등은 그 블록 번호만 적어 이중자막 배치 에이전트(dual-sub-designer)를 호출해. 단어를 바꾸지 않고는 기준에 못 맞추는 블록은 그 블록만 4단계 → 5단계 → 6단계로 다시 보내.
+  - `_en.srt`가 나중에 바뀌면(수정 요청 등) 스크립트를 다시 돌리거나 `_en.srt`를 `_en.txt`로 다시 복사해 둘이 항상 같게 해. 글자를 새로 쓰거나 고치지 않아.
+- **영어 TTS 원고 (스크립트):** 이중자막과 함께 자동으로 만들어. 오디오(더빙·음성 합성)용이라 자막처럼 줄이지 않은 전체 영어(검수 끝난 `04_revised` + 최종 판정 수정)를 써.
+  `python3 .claude/scripts/tts_script.py english-draft <영상제목>`
+  → `multi-language result/<영상제목>/English (영어)/<영상제목>_english_tts.txt`, `_work/05_tts_final_textonly.md`, `_work/05_tts_final_timecoded.md`. 이미 있으면 건너뛰어.
+  - "판정 수정과 길이 줄이기가 겹친 블록"이 나오면 그 블록만 vibe-translator에게 보내 판정 수정을 줄이지 않은 문장에 적용하게 하고(`Draft/<영상제목>/07_tts_override.json`), `--override`로 다시 실행해. 팀장이 영어를 직접 쓰지 않아.
+  - 다른 언어의 TTS 원고는 `/multi-language` 5-T단계에서 만들어(§11).
+- **제목·설명 작가 (title-maker):** 1단계는 5단계에서 back-translator와 같이 시작해(확정본이 아직 없으면 `04_fitted.srt`를 읽음). 확정 자막과 영상 내용을 바탕으로 한국어·영어 제목 3쌍 + 한국어·영어 설명 + 해시태그 제안 → `Draft/<영상제목>/08_title_options.md`. 크리에이터가 채팅에서 고르거나 말로 고치면 `Output/<영상제목>/<영상제목>_제목설명.md`에 저장. 자막 파일은 절대 고치지 않아.
 
 ### 끝나면
 
@@ -214,14 +224,14 @@ Output 파일 5개 목록, 주요 수정 내용, 리포트에 있는 용어집 �
 | `06_judgment_r<N>.md`, `06_candidate_r<N>.srt` | vibe-translator |
 | `06_candidate_r<N>_fitted.srt`, `06_candidate_r<N>_fit_report.md` | line-tailor |
 | `07_final_en.srt` (✅ 확정본, 줄바꿈 없음) | vibe-translator |
-| `07_layout_report.md` | dual-sub-designer |
+| `07_layout_report.md` | `dual_sub_layout.py` (예외 블록만 dual-sub-designer) |
 | `08_title_options.md` | title-maker |
 
 **Output/<영상제목>/** (업로드 세트 5개)
 
-- `<영상제목>_en.srt` — 영어 자막 (dual-sub-designer)
-- `<영상제목>_en.txt` — 영어 자막 txt판. `_en.srt`와 완전히 같은 내용, 확장자만 .txt (팀장이 복사)
-- `<영상제목>_이중자막.srt` — 한국어 위 + 영어 아래 (dual-sub-designer)
+- `<영상제목>_en.srt` — 영어 자막 (`dual_sub_layout.py`)
+- `<영상제목>_en.txt` — 영어 자막 txt판. `_en.srt`와 완전히 같은 내용, 확장자만 .txt (`dual_sub_layout.py`)
+- `<영상제목>_이중자막.srt` — 한국어 위 + 영어 아래 (`dual_sub_layout.py`)
 - `<영상제목>_제목설명.md` — 한국어 제목, English Title, 한국어 설명, English Description, 해시태그 (title-maker)
 - `<영상제목>_리포트.md` — 최종 판정 리포트 (vibe-translator)
 
@@ -257,39 +267,13 @@ Output 파일 5개 목록, 주요 수정 내용, 리포트에 있는 용어집 �
 
 ## 10. 다국어 제목·설명 만들기 (다국어 자막을 끝낸 영상)
 
-크리에이터가 "언어마다 제목·설명 만들어줘"처럼 요청하면 이 순서대로 해. 다국어 작업자(localizer, back-checker)와 규칙은 `multi-language-reference/`(`working-principles.md`, `language-config.md`)를 따르고, 두 작업자는 Agent 도구에 `model: "opus"`를 넘겨 호출해.
-
-1. **대상 언어:** `multi-language-reference/language-config.md`의 번역 대상 언어만 만들어. "뺀 언어"는 만들지 않아.
-2. **원문:** `Output/<영상제목>/<영상제목>_제목설명.md`를 반드시 참고해. 영어 제목·설명(English Title, English Description)이 번역 기준이고, 한국어 제목·설명은 의도 확인용이야. 용어와 결정은 `multi-language result/<영상제목>/_context/context-pack.md`를 따라.
-3. **제목 규칙:**
-   - 영어 제목의 핵심 문장만 옮겨. 괄호 ( ), 【 】, ｜ 뒤에 붙는 덧붙임은 넣지 않아. (예: "처음 혼자 떠난 여행 (전혀 예상하지 못함)"이 아니라 "처음 혼자 떠난 여행"까지만)
-   - 100자 이하, 핵심 말은 앞 60자 안. 그 언어 유튜브에서 자연스러운 제목으로 초월번역하고, 영어보다 과장하거나 낚시하지 않아.
-4. **설명 규칙:**
-   - 영어 설명과 같은 구조로 써: 첫 두 줄 요약, 이야기 문단, 챕터, 해시태그.
-   - 챕터 시간은 영어와 똑같이 두고 챕터 이름만 옮겨.
-   - 해시태그는 그 언어에서 실제로 쓰는 것 3~5개로 바꿔.
-5. **진행 순서:**
-   1. localizer가 언어 4~5개씩 묶어서 `<언어 폴더>/_work/04_title_description.md`를 써 (Title, Description, Notes).
-   2. back-checker가 원문을 보기 전에 먼저 영어·한국어로 역번역하고, 그다음 원문과 대조해 판정해 → `_work/04_title_description_backcheck_r<N>.md`.
-   3. 🔁면 localizer가 지적받은 문장만 고쳐 `_work/04_title_description_r<N>.md`로 저장하고, back-checker가 다시 판정해. 최대 3회차.
-   4. ✅면 팀장이 Title과 Description만 그대로 뽑아 `<언어 폴더>/<영상제목>_<english-name-lowercase-hyphens>_title-description.md`로 저장해. 글자를 새로 쓰지 않아. 프랑스어는 문장부호 앞 줄바꿈 없는 공백(U+00A0)만 스크립트로 넣어.
-6. **번역 지시에 미리 넣을 주의점:**
-   - 원문에 없는 성적 뉘앙스가 생기지 않게 해. 특히 "같이 잤다·침대를 함께 썼다"처럼 여러 언어에서 성관계를 돌려 말하는 표현이 되는 말을 조심해.
-   - 원문의 대비와 감정 세기를 유지해.
-7. **크리에이터에게 보여줄 것:** 언어별 제목, 고친 곳(한국어 재번역 포함), 원어민 확인을 권하는 곳, 법적으로 민감한 나라의 언어. 올릴지는 크리에이터가 정해.
-8. **업로드 방지:** 번역 대상에서 뺀 언어의 최종 파일에는 이름 끝에 `_do_not_upload`를 붙여 (`language-config.md` 참고).
-9. **업로드용 폴더 (YouTube 스튜디오 순서):**
-   - 자막과 제목·설명이 모두 끝나면 `python3 .claude/scripts/youtube_upload_order.py <영상제목>`을 실행해.
-   - 결과는 `multi-language result/<영상제목>/_youtube-upload/<순서>_<YouTube 표시 이름>/` 폴더야. 폴더마다 최종 SRT와 제목·설명 파일이 들어가.
-   - 순서는 `language-config.md`의 "YouTube 스튜디오 업로드 순서" 표를 따라. 원래 언어 폴더는 그대로 두고 복사만 해.
-   - 언어를 넣거나 빼면 그 표도 함께 고쳐.
-   - 끝나면 크리에이터에게 폴더 위치와 빠진 파일을 알려줘.
+크리에이터가 "언어마다 제목·설명 만들어줘"처럼 요청하면 `multi-language-reference/title-description-procedure.md`를 읽고 그 순서대로 해. (`/multi-language` 스킬의 6단계와 같은 작업이야.)
 
 ---
 
 ## 11. 다국어 자막 (`/multi-language`)
 
-크리에이터가 `/multi-language`를 입력하거나 "다국어로 번역해줘", "스페인어·일본어도 만들어줘", "다국어 이어서 해줘"처럼 요청하면 `.claude/skills/multi-language/SKILL.md` 플레이북대로 진행해. 위 §10(언어별 제목·설명)도 이 스킬의 6단계로 들어가 있어.
+크리에이터가 `/multi-language`를 입력하거나 "다국어로 번역해줘", "스페인어·일본어도 만들어줘", "다국어 이어서 해줘"처럼 요청하면 multi-language 플러그인의 `/multi-language` 스킬대로 진행해(플러그인을 따로 설치해야 해). 위 §10(언어별 제목·설명)도 이 스킬의 6단계로 들어가 있어.
 
 - **시작 조건:** `/vibe-translate`로 ✅ 확정된 영상만 해. `Draft/<영상제목>/07_final_en.srt`와 `Output/<영상제목>/<영상제목>_en.srt`가 둘 다 있어야 해. 없으면 먼저 영어 자막을 끝내자고 말하고 멈춰.
 - **작업자 5명 (모두 Agent 도구에 `model: "opus"`를 넘겨 호출):**
@@ -302,7 +286,26 @@ Output 파일 5개 목록, 주요 수정 내용, 리포트에 있는 용어집 �
   | language-specialist | 질문이 있을 때 | localizer 질문에 그 언어 전문가로 답 (크리에이터 대신) |
   | back-checker | 회차마다 | 원문을 보기 전에 먼저 역번역 → 원문·의도와 대조 → 모두 ✅일 때만 최종 SRT 저장 |
 
-- **언어별 순서:** localizer 번역 → language-specialist 답변 → localizer 수정 → 팀장이 `multilang_check.py` 검사(결과는 `back-checked/<영상제목>/`) → back-checker 역검증. 🔁면 고칠 블록만 수정해 다시 검사·역검증, 최대 3회차. 그다음 §10 제목·설명, 마지막으로 업로드 폴더.
+- **언어별 순서:** localizer 번역 → language-specialist 답변 → localizer 수정 → 팀장이 `multilang_check.py` 검사(결과는 `back-checked/<영상제목>/`) → back-checker 역검증. 🔁면 고칠 블록만 수정해 다시 검사·역검증, 최대 3회차. 자막 ✅ 뒤 TTS 원고(5-T단계), 그다음 §10 제목·설명, 마지막으로 업로드 폴더.
+- **TTS 원고:** 모든 언어(영어 포함)에 오디오용 원고 `<영상제목>_<언어>_tts.txt`를 자막과 함께 만들어. 타임코드 없음, 한 블록 = 한 줄. 기준은 검수가 끝나고 글자수를 줄이기 전 영어(SOURCE_EN: `04_revised` + 최종 판정 수정)이고, 자막 한도를 적용하지 않은 전체 번역이야. 자막과 다른 블록은 back-checker가 역검증해. 자세한 순서는 스킬 문서 5-T단계와 working-principles §15.
 - **크리에이터에게 묻는 것은 두 가지뿐:** ① 번역할 언어(전체 42개 / 추천 9개 / 직접 입력 / 앞으로 항상 전체) ② 3회차에도 해결되지 않은 언어를 어떻게 할지. 대상 언어의 번역 내용은 크리에이터에게 묻지 않아.
 - **규칙 문서:** `multi-language-reference/working-principles.md`(작업 원칙 전체), `language-config.md`(번역 대상 42개, 뺀 언어 4개, YouTube 업로드 순서), `selection-procedure.md`(언어 묻는 법). 다국어 작업에서 이 문서와 CLAUDE.md가 다르면 이 문서를 따라.
 - **폴더:** `Input/`, `Draft/`, `Glossary/`, `Output/`은 읽기만 해. 쓰기는 `multi-language result/`, `language-profiles/`, `back-checked/`에만. 결과는 `multi-language result/<영상제목>/<English> (<한국어>)/`(중간 파일은 `_work/`)에 저장해.
+
+---
+
+## 12. 영상 길이에 맞춘 더빙 오디오 (`/tts-dub`)
+
+크리에이터가 `/tts-dub`을 입력하거나 "더빙 오디오 만들어줘", "영상 길이에 맞춰 오디오 만들어줘"처럼 요청하면 tts-dub 플러그인의 `/tts-dub` 스킬대로 진행해(플러그인을 따로 설치해야 해. 없으면 설치 방법을 알려 줘). 길이·샘플 계산은 `lib/fit_duration.py`에만 맡기고, 팀장은 순서만 관리해.
+
+- **목소리는 ElevenLabs 본인 복제 보이스 하나뿐이야.** Claude는 직접 소리를 내지 못하고, 감정 태그 없는 AI 낭독은 듣기 힘들어서 감정 태그를 읽는 ElevenLabs(eleven_v4, 안 되면 v3)로만 만들어. 무료 음성 엔진이나 프리셋 보이스로 대신 만들지 마.
+  - 크리에이터가 ElevenLabs에서 Professional Voice Cloning으로 만든 본인 목소리를 써. 처음 한 번 "내 목소리를 ME라는 이름으로 복제했어"처럼 이름을 알려 주면 `assets/voice_registry.json`의 `my_voice.voice_name`에 저장하고 다음부터 묻지 않아. 이름이 없으면 가장 먼저 물어봐.
+  - claude.ai 커넥터에서 ElevenLabs 연결이 필요해. 생성 전에 남은 크레딧과 쓸 크레딧을 보여 주고 승인받아.
+  - 감정은 그 영상 원본의 톤을 따라: tone-profiler가 원본을 재고, emotion-director가 그에 맞춰 감정 태그를 넣어.
+- **유튜브 길이 1순위:** 크리에이터가 유튜브에 실제로 올라간 영상 길이를 주지 않았으면 오디오를 만들기 전에 "실제 유튜브에 올라가 있는 영상 길이를 입력하여 confirm해주세요."라고 물어봐.
+- **원본 영상:** 인트로·아웃트로 소리와 원본 톤 분석에 쓰니, 크리에이터가 `Input/<영상제목>/` 폴더에 원본 영상(mp4 등)을 넣어 둬야 해. 없으면 넣어 달라고 하고 멈춰.
+- **낭독 속도 1.0배:** 늦추지 않아. 원고가 짧으면 오디오를 만들기 전에 script-expander가 `Draft/<영상제목>/01_draft_confirmed.srt`의 말과 맥락을 바꾸지 않는 군말로 늘리고(back-checker 검증), 남는 차이만 쉼으로 채워.
+- **아웃트로:** 원본 소리 그대로 붙이고 절대 무음으로 두지 않아. 쉼은 완전한 디지털 무음이 아니라 들리지 않는 아주 작은 잡음으로 채워(유튜브 업로드 실패 방지).
+- **작업자 11명:** preflight-media, tone-profiler, voice-director, length-forecaster, script-expander, emotion-director, script-auditor, tts-engineer, duration-fitter, audio-qc, delivery-manager (+ 검증에 back-checker).
+- **결과:** `Audio files/<영상제목>/<언어 폴더>/<영문표기><한글표기>.wav` (예: `English영어.wav`). 쓰기는 `Audio files/`, `jobs/`, `assets/`, `Text for TTS/`에만.
+- 필요한 프로그램: Python, ffmpeg, numpy. 처음 실행 때 확인하고, 없으면 크리에이터 허락을 받아 설치를 도와.

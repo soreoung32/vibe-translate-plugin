@@ -5,7 +5,7 @@ Vibe Translate 시작하기
 - VS Code + Claude Code 확장 (VS Code 왼쪽 확장 메뉴에서 "Claude Code" 검색 → 설치 → 로그인)
 
 처음 한 번만
-1. 이 폴더("Vibe Translate 수강생용")를 바탕화면처럼 찾기 쉬운 곳에 둬요.
+1. 이 작업 폴더를 바탕화면처럼 찾기 쉬운 곳에 둬요.
 2. VS Code에서 [파일] → [폴더 열기]로 이 폴더를 열어요.
    "이 폴더의 작성자를 신뢰합니까?"가 뜨면 "예"를 눌러요.
 3. Claude 채팅창에 "처음이에요"라고 입력해요. 필요한 준비(Python 등)를 도와줘요.
@@ -21,6 +21,9 @@ Vibe Translate 시작하기
 5. 끝나면 Output/<영상제목>/ 폴더에 영어 자막, 이중자막, 제목·설명, 리포트가 생겨요.
 6. 다른 언어도 하려면 /multi-language 입력 → 번역할 언어 고르기
    → multi-language result/<영상제목>/_youtube-upload/ 폴더에 유튜브 스튜디오 순서대로 정리돼요.
+7. 내 목소리 더빙 오디오도 만들려면 tts-dub 플러그인을 설치하고 /tts-dub 입력
+   (ElevenLabs에서 복제한 내 목소리 필요. 원본 영상을 Input/<영상제목>/에 넣어 두기)
+   → Audio files/<영상제목>/<언어>/ 폴더에 영상 길이에 딱 맞는 WAV가 생겨요.
 
 자주 쓰는 말
 - "이어서 해줘": 멈춘 단계부터 다시
