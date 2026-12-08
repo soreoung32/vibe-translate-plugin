@@ -1,0 +1,26 @@
+{
+  "name": "vibe-translate",
+  "displayName": "Vibe Translate",
+  "version": "3.0.0",
+  "description": "한 번 설치로 전부: 한국어 유튜브 영상의 영어 자막·한영 이중자막·제목설명(/vibe-translate, 작업자 8명), 42개 언어 자막·제목·설명·TTS 원고(/multi-language, 작업자 5명), 내 목소리 다국어 더빙 오디오(/tts-dub, 작업자 12명). 채팅창에서 한국어로만 묻고 답해요.",
+  "author": {
+    "name": "Jeongseoyoung",
+    "url": "https://github.com/soreoung32"
+  },
+  "homepage": "https://github.com/soreoung32/vibe-translate-plugin",
+  "repository": "https://github.com/soreoung32/vibe-translate-plugin",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "youtube",
+    "subtitles",
+    "korean",
+    "translation",
+    "srt",
+    "dual-subtitles",
+    "multilingual",
+    "localization",
+    "dubbing",
+    "tts",
+    "elevenlabs"
+  ]
+}
