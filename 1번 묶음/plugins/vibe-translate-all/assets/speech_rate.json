@@ -1,0 +1,518 @@
+{
+  "_note": "낭독 속도 보정표(lib/speech_rate.py). chars = 태그를 뺀 말 글자 수, sec = 만든 낭독 원본 길이. voice가 reference인 줄은 처음 예측용 참고값(ElevenLabs 복제 보이스 평균)이고, 내 보이스로 한 번 만들면 record가 내 기록을 더해 그다음부터 내 목소리 기준으로 예측한다.",
+  "fill_target": 0.93,
+  "fill_ok_low": 0.88,
+  "fill_ok_high": 1.0,
+  "samples": [
+    {
+      "lang": "en",
+      "voice": "reference",
+      "model": "eleven_multilingual_v2",
+      "chars": 7356,
+      "sec": 510.421,
+      "cps": 14.412,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "en",
+      "voice": "reference",
+      "model": "eleven_multilingual_v2",
+      "chars": 3441,
+      "sec": 238.47,
+      "cps": 14.43,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ja",
+      "voice": "reference",
+      "model": "eleven_multilingual_v2",
+      "chars": 1588,
+      "sec": 262.85,
+      "cps": 6.041,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "en",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 8640,
+      "sec": 515.84,
+      "cps": 16.749,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "en",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 8913,
+      "sec": 531.36,
+      "cps": 16.774,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "en",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 4800,
+      "sec": 289.28,
+      "cps": 16.593,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "zh-TW",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 130,
+      "sec": 26.32,
+      "cps": 4.939,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "zh-TW",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 2910,
+      "sec": 501.52,
+      "cps": 5.802,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "es",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 289,
+      "sec": 17.52,
+      "cps": 16.495,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "hi",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 255,
+      "sec": 17.84,
+      "cps": 14.294,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "pt",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 288,
+      "sec": 18.88,
+      "cps": 15.254,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "id",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 276,
+      "sec": 19.04,
+      "cps": 14.496,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ar",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 181,
+      "sec": 16.8,
+      "cps": 10.774,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ja",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 187,
+      "sec": 27.84,
+      "cps": 6.717,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "fr",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 302,
+      "sec": 16.0,
+      "cps": 18.875,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "de",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 359,
+      "sec": 19.52,
+      "cps": 18.391,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "es",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 9601,
+      "sec": 602.08,
+      "cps": 15.946,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "hi",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 8476,
+      "sec": 617.12,
+      "cps": 13.735,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "pt",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 9029,
+      "sec": 564.48,
+      "cps": 15.995,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "id",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 8645,
+      "sec": 585.44,
+      "cps": 14.767,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ar",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 6506,
+      "sec": 578.88,
+      "cps": 11.239,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ja",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 3906,
+      "sec": 531.28,
+      "cps": 7.352,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "fr",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 10689,
+      "sec": 546.64,
+      "cps": 19.554,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "mr",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 207,
+      "sec": 15.2,
+      "cps": 13.618,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "no",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 292,
+      "sec": 18.4,
+      "cps": 15.87,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "pl",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 281,
+      "sec": 17.84,
+      "cps": 15.751,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "pa",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 231,
+      "sec": 16.56,
+      "cps": 13.949,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ro",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 279,
+      "sec": 17.92,
+      "cps": 15.569,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "sr",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 277,
+      "sec": 18.48,
+      "cps": 14.989,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "sv",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 276,
+      "sec": 17.36,
+      "cps": 15.899,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ta",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 267,
+      "sec": 16.48,
+      "cps": 16.201,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "te",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 250,
+      "sec": 18.64,
+      "cps": 13.412,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "th",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 197,
+      "sec": 14.72,
+      "cps": 13.383,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "tr",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 245,
+      "sec": 16.16,
+      "cps": 15.161,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "uk",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 273,
+      "sec": 19.52,
+      "cps": 13.986,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ur",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 256,
+      "sec": 18.48,
+      "cps": 13.853,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "vi",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 272,
+      "sec": 16.16,
+      "cps": 16.832,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "af",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 280,
+      "sec": 17.84,
+      "cps": 15.695,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "bn",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 214,
+      "sec": 17.76,
+      "cps": 12.05,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "bg",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 258,
+      "sec": 17.52,
+      "cps": 14.726,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "cs",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 282,
+      "sec": 19.76,
+      "cps": 14.271,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "nl",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 285,
+      "sec": 16.88,
+      "cps": 16.884,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "fil",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 308,
+      "sec": 20.72,
+      "cps": 14.865,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "fi",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 298,
+      "sec": 19.6,
+      "cps": 15.204,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "el",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 298,
+      "sec": 19.28,
+      "cps": 15.456,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "gu",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 241,
+      "sec": 20.4,
+      "cps": 11.814,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "he",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 195,
+      "sec": 16.64,
+      "cps": 11.719,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "it",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 287,
+      "sec": 17.52,
+      "cps": 16.381,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "kn",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 223,
+      "sec": 17.76,
+      "cps": 12.556,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ms",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 277,
+      "sec": 18.72,
+      "cps": 14.797,
+      "job_dir": "",
+      "at": ""
+    },
+    {
+      "lang": "ml",
+      "voice": "reference",
+      "model": "eleven_v4",
+      "chars": 291,
+      "sec": 18.96,
+      "cps": 15.348,
+      "job_dir": "",
+      "at": ""
+    }
+  ]
+}
