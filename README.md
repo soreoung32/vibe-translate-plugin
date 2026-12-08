@@ -3,11 +3,13 @@
 한국어 유튜브 영상의 대본을 **영어 자막 · 한·영 이중자막 · 제목·설명**으로, 원하면 **최대 42개 언어 자막**과 **내 목소리 다국어 더빙 오디오**까지 만들어 주는 Claude Code 플러그인이에요.
 일반 번역기처럼 문장을 한 번에 옮기지 않고, 의도 파악 → 번역 → 검수 → 글자수 → 역번역 → 최종 판정을 서브에이전트가 단계별로 나눠 맡아요. 중간에 필요한 확인은 채팅창에서 **한국어로, 클릭해서** 고르면 돼요.
 
-| 플러그인 | 하는 일 | 설치 |
-|---|---|---|
-| **vibe-translate** | 한→영 자막 팀 (작업자 8명): 영어 자막, 이중자막, 제목·설명 | 필수 |
-| **multi-language** | 영어 → 다국어 팀 (작업자 5명): 42개 언어 자막, 언어별 제목·설명, 더빙용 TTS 원고, 유튜브 업로드 순서 폴더 | 선택 (vibe-translate 먼저) |
-| **tts-dub** | 더빙 오디오 팀 (작업자 12명): ElevenLabs로 복제한 **내 목소리**로, 영상 길이와 정확히 같은 언어별 WAV | 선택 (vibe-translate 먼저, ElevenLabs 필요) |
+**플러그인 하나(vibe-translate)만 설치하면 아래 스킬 3개가 모두 들어와요.**
+
+| 스킬 | 하는 일 |
+|---|---|
+| **/vibe-translate** | 한→영 자막 팀 (작업자 8명): 영어 자막, 이중자막, 제목·설명 |
+| **/multi-language** | 영어 → 다국어 팀 (작업자 5명): 42개 언어 자막, 언어별 제목·설명, 더빙용 TTS 원고, 유튜브 업로드 순서 폴더 |
+| **/tts-dub** | 더빙 오디오 팀 (작업자 12명): ElevenLabs로 복제한 **내 목소리**로, 영상 길이와 정확히 같은 언어별 WAV (ElevenLabs 필요) |
 
 ## 준비물
 
@@ -29,24 +31,25 @@
 soreoung32/vibe-translate-plugin
 ```
 
-4. **Plugins** 탭에서 **Vibe Translate** → Install. 다국어도 쓸 거면 **Vibe Translate · Multi-language**, 내 목소리 더빙도 할 거면 **Vibe Translate · TTS Dub**도 Install.
-5. 채팅창에 **"처음이에요"** → 작업 폴더(Input, Output, 용어집, Gemini 프롬프트, Whisper 키트)를 만들고 사용법을 안내해요.
+4. **Plugins** 탭에서 **Vibe Translate** → Install. **이것 하나만 설치하면** /multi-language, /tts-dub과 작업자 24명이 함께 들어와요.
+5. VS Code 창을 닫았다가 다시 열어요.
+6. 채팅창에 **"처음이에요"** → 작업 폴더(Input, Output, 용어집, Gemini 프롬프트, Whisper 키트)를 만들고 사용법을 안내해요.
 
 <details>
-<summary>Manage plugins 창이 안 열리면 (터미널로 설치, Windows)</summary>
+<summary>Manage plugins 창이 안 열리면 (터미널로 설치, Windows, git 필요)</summary>
 
-VS Code [터미널] → [새 터미널]에서 차례로:
+VS Code [터미널] → [새 터미널]에서:
 
 ```
 $c = (Get-ChildItem "$env:USERPROFILE\.vscode\extensions\anthropic.claude-code-*\resources\native-binary\claude.exe" | Select-Object -Last 1).FullName
 & $c plugin marketplace add soreoung32/vibe-translate-plugin
 & $c plugin install vibe-translate@vibe-translate-market
-& $c plugin install multi-language@vibe-translate-market
-& $c plugin install tts-dub@vibe-translate-market
 ```
 
 설치가 끝나면 Claude Code 채팅창을 새로 열어요.
 </details>
+
+> 예전에 **Multi-language**나 **TTS Dub**을 따로 설치했다면 `/plugins` → Plugins 탭에서 그 둘은 Uninstall 하세요. 이제 Vibe Translate 하나에 들어 있어요.
 
 ## 사용법
 
@@ -55,10 +58,10 @@ $c = (Get-ChildItem "$env:USERPROFILE\.vscode\extensions\anthropic.claude-code-*
 3. 끝나면 `Output/<영상제목>/`에 4개 파일: `_en.srt`(영어 자막), `_이중자막.srt`(한국어 위·영어 아래), `_제목설명.md`, `_리포트.md`
 4. 다른 언어: **"다국어로 번역해줘"** 또는 `/multi-language` → 전체 42개 / 추천 9개 / 직접 입력 중 선택 → `multi-language result/<영상제목>/_youtube-upload/`에 유튜브 스튜디오 순서로 정리
 5. 더빙 오디오: 원본 영상(mp4)을 `Input/<영상제목>/`에 넣고 **"더빙 오디오 만들어줘"** 또는 `/tts-dub 영상 제목: <영상제목>, 영상 길이: <유튜브에 보이는 길이>`
-   - 처음 한 번 "내가 ElevenLabs에서 내 목소리를 ME라는 이름으로 복제했어"처럼 목소리 이름을 알려 주면 다음부터 묻지 않아요.
+   - 처음 한 번 "내가 ElevenLabs에서 내 목소리를 My voice라는 이름으로 복제했어"처럼 목소리 이름을 알려 주면 다음부터 묻지 않아요.
    - 만들기 전에 크레딧을 숫자로 보여 주고 승인을 받아요. 결과는 `Audio files/<영상제목>/<언어>/`(예: `English영어.wav`) → 유튜브 스튜디오 "오디오 트랙"에 올리기
 
-> 슬래시 명령이 목록에 `/vibe-translate:vibe-translate`처럼 보일 수 있어요. 같은 명령이에요. "번역해줘", "다국어로 번역해줘"처럼 말로 해도 실행돼요.
+> 슬래시 명령이 목록에 `/vibe-translate:vibe-translate`, `/vibe-translate:multi-language`, `/vibe-translate:tts-dub`처럼 보일 수 있어요. 같은 명령이에요. "번역해줘", "다국어로 번역해줘"처럼 말로 해도 실행돼요.
 
 자주 쓰는 말: "이어서 해줘"(멈춘 단계부터) · "전부 번역해줘"(Input의 영상 전부) · "블록 5 이렇게 바꿔줘" · "정밀 모드로 번역해줘"(다른 AI로 교차 역번역) · "Whisper 키트 설치해줘"
 

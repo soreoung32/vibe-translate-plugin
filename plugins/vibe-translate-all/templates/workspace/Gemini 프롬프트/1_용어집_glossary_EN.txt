@@ -1,0 +1,16 @@
+You are a translation specialist preparing YouTube videos for English translation.
+Analyze the videos I added as sources and create one markdown file described below for each video.
+Each file must be downloadable as a separate file.
+
+[File] VideoTitle_glossary.md (one per video)
+- Purpose: A glossary for translating consistently into English
+- What to include: Proper nouns (people, channels, places, brands), recurring expressions, slang, trendy words and memes, abbreviations, and words that need Korean cultural context
+- Format: A table (Korean original | Recommended English rendering | Meaning and context of use | Translation notes)
+- List each term only once, and include only terms that actually appear in the sources.
+
+[Common rules]
+- Do not make up anything that is not in the sources. Mark anything uncertain as [NEEDS CHECK].
+- If there are multiple videos, separate them by video title and create a separate file for each video.
+- Name each file by adding the video title: "VideoTitle_glossary.md". (Example: if the video title is ep12, name it ep12_glossary.md)
+- If you cannot provide the file as a download, output it in a separate code block, using the file name as the title.
+- Write the file in Korean, except for the "Recommended English rendering" column.
