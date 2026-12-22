@@ -62,6 +62,7 @@ def main():
             "srt_index": x["srt_index"],
             "en": x["en"],
             "ko": x["ko"],
+            "texts": x.get("texts", {}),   # other languages from add_languages.py (unchanged text)
             "startMs": x["startMs"] - start,
             "endMs": x["endMs"] - start,
         } for x in blocks[a:b + 1]]
@@ -84,7 +85,7 @@ def main():
         sys.exit(2)
 
     out.sort(key=lambda x: x["id"])
-    json.dump({"segments": out}, open(args.output, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    json.dump({"segments": out, "pairs": data.get("pairs", [])}, open(args.output, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print(json.dumps({"status": "ok", "segments": [
         {k: v for k, v in x.items() if k != "captions"} for x in out]}, ensure_ascii=False, indent=2))
 

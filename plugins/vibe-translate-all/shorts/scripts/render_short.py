@@ -4,14 +4,16 @@ Render one short in a single FFmpeg pass (no Remotion / Node / Chrome):
   source video  ->  face-aware 9:16 framing (plan.json)  ->  static bilingual subtitles (ASS)
   ->  1080x1920 H.264 High + AAC 192k, loudness -14 LUFS.
 
-Subtitles: one block at a time, English on top, Korean below, bottom of the frame,
-no animation. Korean = Noto Sans CJK KR Bold, English = Inter Bold (both bundled in ../fonts).
-Text is used exactly as given in segments.json (from the confirmed _이중자막.srt).
+Subtitles: one block at a time, two languages (default English on top, Korean below;
+any pair with --top / --bottom), bottom of the frame, no animation. Fonts come from
+../fonts (Inter, Noto Sans CJK KR/JP/TC, Noto Sans <script>); see ../languages.json.
+Text is used exactly as given in segments.json (confirmed _이중자막.srt and
+/multi-language SRTs); only line breaks are chosen for the vertical frame.
 
 Usage:
   python render_short.py --video V --segments segments.json --plan plan.json --id 1 \
-      --fonts-dir ../fonts --workdir TMP --output OUT.mp4 [--force]
-Exit codes: 0 ok, 1 error, 3 output exists (ask before overwriting).
+      --fonts-dir ../fonts --workdir TMP --output OUT.mp4 [--top french --bottom english] [--force]
+Exit codes: 0 ok, 1 error, 2 subtitle text missing for a language, 3 output exists (ask before overwriting).
 """
 import argparse
 import json
@@ -31,12 +33,105 @@ def ass_time(ms):
     return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEXT_W = OUT_W - 2 * 60          # usable subtitle width (MarginL/R = 60)
+BREAK_AFTER = set("、，。！？!?」』）)・；;：:…　 ")
+
+
+def load_languages(path):
+    return {L["id"]: L for L in json.load(open(path, encoding="utf-8"))["languages"]}
+
+
+def load_coverage(fonts_dir):
+    """{family: {"em": float, "ranges": [[lo, hi], ...] or None}} from fonts/coverage.json."""
+    p = os.path.join(fonts_dir, "coverage.json")
+    if not os.path.exists(p):
+        return {}
+    return json.load(open(p, encoding="utf-8"))["fonts"]
+
+
+def covers(cov, fam, ch):
+    rng = (cov.get(fam) or {}).get("ranges")
+    if rng is None:             # CJK fonts (KR/JP/TC): treated as covering everything we show
+        return True
+    cp = ord(ch)
+    lo, hi = 0, len(rng) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if cp < rng[mid][0]:
+            hi = mid - 1
+        elif cp > rng[mid][1]:
+            lo = mid + 1
+        else:
+            return True
+    return False
+
+
+def font_runs(text, fam, size, cov, fallback="Inter"):
+    """Split text into runs: the language's font, and Inter for Latin letters, digits and
+    punctuation the script font does not have (e.g. 'YouTube' inside a Hindi line).
+    Inter runs get the size that matches the script font's letter size (libass scales
+    each font by its own line height). Spaces stay with the current run."""
+    em = lambda f: (cov.get(f) or {}).get("em") or 0.7
+    fb_size = max(1, round(size * em(fam) / em(fallback)))
+    out, cur = [], None
+    for ch in text:
+        if ch.isspace() and cur is not None:
+            f = cur
+        elif covers(cov, fam, ch) or not covers(cov, fallback, ch):
+            f = fam
+        else:
+            f = fallback
+        if f != cur:
+            out.append("{\\fn" + f + "\\fs" + str(size if f == fam else fb_size) + "}")
+            cur = f
+        out.append(ch)
+    return "".join(out)
+
+
+def char_w(ch):
+    return 0.55 if ord(ch) < 0x2E80 else 1.0
+
+
+def split_nospace(line, size):
+    """Japanese / Chinese lines have no spaces, so the renderer cannot wrap them.
+    Keep the subtitle file's own line breaks, and split a line that is wider than the
+    vertical frame into even parts, preferably after punctuation. Words are not changed."""
+    max_units = TEXT_W / size
+    width = sum(char_w(c) for c in line)
+    if width <= max_units:
+        return [line]
+    parts = int(width // max_units) + 1
+    target = width / parts
+    res, cur, cw = [], "", 0.0
+    for i, ch in enumerate(line):
+        cur += ch
+        cw += char_w(ch)
+        rest = line[i + 1:]
+        if len(res) < parts - 1 and rest:
+            if (cw >= target - 3 and ch in BREAK_AFTER) or cw >= target + 0.5:
+                res.append(cur)
+                cur, cw = "", 0.0
+    if cur:
+        res.append(cur)
+    return res
+
+
 def ass_text(t):
     # keep the words as they are; only neutralise characters that ASS treats as commands
     return t.replace("\\", "\uff3c").replace("{", "\uff5b").replace("}", "\uff5d").replace("\n", " ")
 
 
-def write_ass(path, captions):
+def caption_text(c, L):
+    t = (c.get("texts") or {}).get(L["id"])
+    if t is None:  # segments made before languages existed: en / ko only
+        key = {"english": "en", "korean": "ko"}.get(L["id"])
+        v = c.get(key) if key else None
+        return {"text": v, "lines": [v]} if v else None
+    return t
+
+
+def write_ass(path, captions, top, bottom, langs, cov):
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {OUT_W}
@@ -46,24 +141,32 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Bi,Noto Sans CJK KR,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,2,60,60,300,1
+Style: Bi,Noto Sans CJK KR,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,2,60,60,300,-1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    lines = []
+    events, missing = [], []
     for c in captions:
         parts = []
-        if c.get("en"):
-            parts.append("{\\fnInter\\fs46}" + ass_text(c["en"]))
-        if c.get("ko"):
-            parts.append("{\\fnNoto Sans CJK KR\\fs52}" + ass_text(c["ko"]))
+        for lid in (top, bottom):
+            L = langs[lid]
+            t = caption_text(c, L)
+            if not t or not t.get("text"):
+                missing.append(f"{lid} @ SRT {c.get('srt_index')}")
+                continue
+            if L.get("nospace"):
+                rows = [r for line in t["lines"] for r in split_nospace(line, L["size"])]
+            else:
+                rows = [t["text"]]
+            parts.append("\\N".join(font_runs(ass_text(r), L["font"], L["size"], cov) for r in rows))
         if not parts:
             continue
-        lines.append(f"Dialogue: 0,{ass_time(c['startMs'])},{ass_time(c['endMs'])},Bi,,0,0,0,,"
-                     + "\\N".join(parts))
+        events.append(f"Dialogue: 0,{ass_time(c['startMs'])},{ass_time(c['endMs'])},Bi,,0,0,0,,"
+                      + "\\N".join(parts))
     with open(path, "w", encoding="utf-8-sig") as f:
-        f.write(head + "\n".join(lines) + "\n")
+        f.write(head + "\n".join(events) + "\n")
+    return missing
 
 
 def piecewise(shots, key):
@@ -112,6 +215,9 @@ def main():
     ap.add_argument("--output", required=True)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--preset", default="medium")
+    ap.add_argument("--top", default="english", help="language id shown on top (languages.json)")
+    ap.add_argument("--bottom", default="korean", help="language id shown below")
+    ap.add_argument("--languages", default=os.path.join(HERE, "..", "languages.json"))
     args = ap.parse_args()
 
     out = os.path.abspath(args.output)
@@ -135,8 +241,18 @@ def main():
             dst = os.path.join(wd, "fonts", f)
             if not os.path.exists(dst):
                 shutil.copy2(os.path.join(args.fonts_dir, f), dst)
-    ass_name = f"sub_{args.id:02d}.ass"
-    write_ass(os.path.join(wd, ass_name), seg["captions"])
+    ass_name = f"sub_{args.id:02d}_{args.top}-{args.bottom}.ass"
+    langs = load_languages(args.languages)
+    for lid in (args.top, args.bottom):
+        if lid not in langs:
+            sys.exit(f"unknown language id '{lid}' (see languages.json)")
+    missing = write_ass(os.path.join(wd, ass_name), seg["captions"], args.top, args.bottom,
+                        langs, load_coverage(args.fonts_dir))
+    if missing:
+        print(json.dumps({"status": "missing_text", "missing": missing[:20],
+                          "hint": "run add_languages.py with this pair before make_segments.py"},
+                         ensure_ascii=False))
+        sys.exit(2)
 
     graph = build_filter(shots, W, H) + f";[base]subtitles={ass_name}:fontsdir=fonts[v]"
     os.makedirs(os.path.dirname(out), exist_ok=True)

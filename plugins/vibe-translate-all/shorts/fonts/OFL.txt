@@ -1,8 +1,21 @@
 Fonts in this folder:
 - NotoSansCJKkr-Bold.otf: © 2014-2021 Adobe (http://www.adobe.com/). Noto Sans CJK KR, https://github.com/notofonts/noto-cjk
 - Inter-Bold.ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+- NotoSansJP-Bold.otf, NotoSansTC-Bold.otf: © 2014-2021 Adobe (http://www.adobe.com/). Noto Sans JP / TC (region subsets), https://github.com/notofonts/noto-cjk
+- NotoSansArabic-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+- NotoSansBengali-Bold.ttf: Copyright 2025 The Noto Project Authors (https://github.com/notofonts/bengali)
+- NotoSansDevanagari-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)
+- NotoSansGeorgian-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/georgian)
+- NotoSansGujarati-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gujarati)
+- NotoSansGurmukhi-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gurmukhi)
+- NotoSansHebrew-Bold.ttf: Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew)
+- NotoSansKannada-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/kannada)
+- NotoSansMalayalam-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/malayalam)
+- NotoSansTamil-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil)
+- NotoSansTelugu-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu)
+- NotoSansThai-Bold.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai)
 
-Both are licensed under the SIL Open Font License, Version 1.1:
+All of them are licensed under the SIL Open Font License, Version 1.1 (unmodified):
 
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

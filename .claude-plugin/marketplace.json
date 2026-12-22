@@ -8,7 +8,7 @@
     {
       "name": "vibe-translate",
       "source": "./plugins/vibe-translate-all",
-      "description": "한 번 설치로 전부: 한→영 자막 팀(/vibe-translate, 작업자 8명) + 42개 언어 다국어 팀(/multi-language, 작업자 5명) + 내 목소리 더빙 오디오 팀(/tts-dub, 작업자 12명, ElevenLabs 필요) + 이중자막 세로 쇼츠(/vibe-shorts, FFmpeg·OpenCV 필요)"
+      "description": "한 번 설치로 전부: 한→영 자막 팀(/vibe-translate, 작업자 8명) + 42개 언어 다국어 팀(/multi-language, 작업자 5명) + 내 목소리 더빙 오디오 팀(/tts-dub, 작업자 12명, ElevenLabs 필요) + 이중자막·다국어 조합 세로 쇼츠(/vibe-shorts, FFmpeg·OpenCV 필요)"
     }
   ]
 }

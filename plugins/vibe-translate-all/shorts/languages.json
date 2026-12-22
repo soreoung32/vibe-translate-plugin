@@ -1,0 +1,825 @@
+{
+ "_note": "vibe-shorts subtitle languages. english/korean come from <title>_이중자막.srt; the rest from multi-language result/<title>/<folder>/<title>_<id>_<YYYYMMDD-HHMM>.srt. font = family name inside shorts/fonts; size = ASS font size at 1080x1920. Sizes differ per font because libass scales by each font's line height (OS/2 win metrics): Arabic/Devanagari fonts reserve tall line space, so they need a bigger number to look the same. css_size = CSS px for the Remotion renderer (personal WSL skill), same visual size as size in libass.",
+ "languages": [
+  {
+   "id": "english",
+   "name": "English",
+   "ko": "영어",
+   "code": "en",
+   "source": "dual",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "영어",
+    "english",
+    "en",
+    "잉글리시"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "korean",
+   "name": "Korean",
+   "ko": "한국어",
+   "code": "ko",
+   "source": "dual",
+   "font": "Noto Sans CJK KR",
+   "size": 52,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "한국어",
+    "한글",
+    "korean",
+    "ko",
+    "국어"
+   ],
+   "css_size": 52
+  },
+  {
+   "id": "spanish",
+   "name": "Spanish",
+   "ko": "스페인어",
+   "code": "es-419",
+   "source": "multi-language",
+   "folder": "Spanish (스페인어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "es-419",
+    "spanish",
+    "스페인",
+    "스페인어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "hindi",
+   "name": "Hindi",
+   "ko": "힌디어",
+   "code": "hi",
+   "source": "multi-language",
+   "folder": "Hindi (힌디어)",
+   "font": "Noto Sans Devanagari",
+   "size": 72,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "hi",
+    "hindi",
+    "인도어",
+    "힌디어"
+   ],
+   "css_size": 54
+  },
+  {
+   "id": "portuguese",
+   "name": "Portuguese",
+   "ko": "포르투갈어",
+   "code": "pt-BR",
+   "source": "multi-language",
+   "folder": "Portuguese (포르투갈어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "portuguese",
+    "pt-br",
+    "브라질어",
+    "포르투갈",
+    "포르투갈어",
+    "포어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "indonesian",
+   "name": "Indonesian",
+   "ko": "인도네시아어",
+   "code": "id",
+   "source": "multi-language",
+   "folder": "Indonesian (인도네시아어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "id",
+    "indonesian",
+    "인니어",
+    "인도네시아어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "arabic",
+   "name": "Arabic",
+   "ko": "아랍어",
+   "code": "ar",
+   "source": "multi-language",
+   "folder": "Arabic (아랍어)",
+   "font": "Noto Sans Arabic",
+   "size": 82,
+   "rtl": true,
+   "nospace": false,
+   "aliases": [
+    "ar",
+    "arabic",
+    "아랍",
+    "아랍어"
+   ],
+   "css_size": 54
+  },
+  {
+   "id": "japanese",
+   "name": "Japanese",
+   "ko": "일본어",
+   "code": "ja",
+   "source": "multi-language",
+   "folder": "Japanese (일본어)",
+   "font": "Noto Sans JP",
+   "size": 52,
+   "rtl": false,
+   "nospace": true,
+   "aliases": [
+    "ja",
+    "japanese",
+    "일본",
+    "일본어",
+    "일어"
+   ],
+   "css_size": 52
+  },
+  {
+   "id": "french",
+   "name": "French",
+   "ko": "프랑스어",
+   "code": "fr",
+   "source": "multi-language",
+   "folder": "French (프랑스어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "fr",
+    "french",
+    "불어",
+    "프랑스",
+    "프랑스어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "german",
+   "name": "German",
+   "ko": "독일어",
+   "code": "de",
+   "source": "multi-language",
+   "folder": "German (독일어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "de",
+    "german",
+    "독어",
+    "독일",
+    "독일어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "traditional-chinese",
+   "name": "Traditional Chinese",
+   "ko": "중국어 번체",
+   "code": "zh-TW",
+   "source": "multi-language",
+   "folder": "Traditional Chinese (중국어 번체)",
+   "font": "Noto Sans TC",
+   "size": 52,
+   "rtl": false,
+   "nospace": true,
+   "aliases": [
+    "chinese",
+    "traditional chinese",
+    "traditional-chinese",
+    "zh-tw",
+    "대만 중국어",
+    "대만어",
+    "번체",
+    "중국어",
+    "중국어 번체",
+    "중문"
+   ],
+   "css_size": 52
+  },
+  {
+   "id": "turkish",
+   "name": "Turkish",
+   "ko": "튀르키예어",
+   "code": "tr",
+   "source": "multi-language",
+   "folder": "Turkish (튀르키예어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "tr",
+    "turkish",
+    "터키어",
+    "튀르키예어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "vietnamese",
+   "name": "Vietnamese",
+   "ko": "베트남어",
+   "code": "vi",
+   "source": "multi-language",
+   "folder": "Vietnamese (베트남어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "vi",
+    "vietnamese",
+    "베트남",
+    "베트남어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "filipino",
+   "name": "Filipino",
+   "ko": "필리핀어",
+   "code": "fil",
+   "source": "multi-language",
+   "folder": "Filipino (필리핀어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "fil",
+    "filipino",
+    "tagalog",
+    "타갈로그어",
+    "필리핀어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "thai",
+   "name": "Thai",
+   "ko": "태국어",
+   "code": "th",
+   "source": "multi-language",
+   "folder": "Thai (태국어)",
+   "font": "Noto Sans Thai",
+   "size": 58,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "th",
+    "thai",
+    "태국",
+    "태국어"
+   ],
+   "css_size": 55
+  },
+  {
+   "id": "bengali",
+   "name": "Bengali",
+   "ko": "벵골어",
+   "code": "bn",
+   "source": "multi-language",
+   "folder": "Bengali (벵골어)",
+   "font": "Noto Sans Bengali",
+   "size": 53,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "bengali",
+    "bn",
+    "벵골어"
+   ],
+   "css_size": 54
+  },
+  {
+   "id": "urdu",
+   "name": "Urdu",
+   "ko": "우르두어",
+   "code": "ur",
+   "source": "multi-language",
+   "folder": "Urdu (우르두어)",
+   "font": "Noto Sans Arabic",
+   "size": 82,
+   "rtl": true,
+   "nospace": false,
+   "aliases": [
+    "ur",
+    "urdu",
+    "우르두어"
+   ],
+   "css_size": 54
+  },
+  {
+   "id": "italian",
+   "name": "Italian",
+   "ko": "이탈리아어",
+   "code": "it",
+   "source": "multi-language",
+   "folder": "Italian (이탈리아어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "it",
+    "italian",
+    "이탈리아어",
+    "이태리어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "polish",
+   "name": "Polish",
+   "ko": "폴란드어",
+   "code": "pl",
+   "source": "multi-language",
+   "folder": "Polish (폴란드어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "pl",
+    "polish",
+    "폴란드어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "tamil",
+   "name": "Tamil",
+   "ko": "타밀어",
+   "code": "ta",
+   "source": "multi-language",
+   "folder": "Tamil (타밀어)",
+   "font": "Noto Sans Tamil",
+   "size": 40,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "ta",
+    "tamil",
+    "타밀어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "telugu",
+   "name": "Telugu",
+   "ko": "텔루구어",
+   "code": "te",
+   "source": "multi-language",
+   "folder": "Telugu (텔루구어)",
+   "font": "Noto Sans Telugu",
+   "size": 53,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "te",
+    "telugu",
+    "텔루구어"
+   ],
+   "css_size": 51
+  },
+  {
+   "id": "marathi",
+   "name": "Marathi",
+   "ko": "마라티어",
+   "code": "mr",
+   "source": "multi-language",
+   "folder": "Marathi (마라티어)",
+   "font": "Noto Sans Devanagari",
+   "size": 72,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "marathi",
+    "mr",
+    "마라티어"
+   ],
+   "css_size": 54
+  },
+  {
+   "id": "dutch",
+   "name": "Dutch",
+   "ko": "네덜란드어",
+   "code": "nl",
+   "source": "multi-language",
+   "folder": "Dutch (네덜란드어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "dutch",
+    "nl",
+    "네덜란드어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "malay",
+   "name": "Malay",
+   "ko": "말레이어",
+   "code": "ms",
+   "source": "multi-language",
+   "folder": "Malay (말레이어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "malay",
+    "ms",
+    "말레이어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "ukrainian",
+   "name": "Ukrainian",
+   "ko": "우크라이나어",
+   "code": "uk",
+   "source": "multi-language",
+   "folder": "Ukrainian (우크라이나어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "uk",
+    "ukrainian",
+    "우크라이나어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "hebrew",
+   "name": "Hebrew",
+   "ko": "히브리어",
+   "code": "iw",
+   "source": "multi-language",
+   "folder": "Hebrew (히브리어)",
+   "font": "Noto Sans Hebrew",
+   "size": 46,
+   "rtl": true,
+   "nospace": false,
+   "aliases": [
+    "hebrew",
+    "iw",
+    "이스라엘어",
+    "히브리어"
+   ],
+   "css_size": 48
+  },
+  {
+   "id": "romanian",
+   "name": "Romanian",
+   "ko": "루마니아어",
+   "code": "ro",
+   "source": "multi-language",
+   "folder": "Romanian (루마니아어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "ro",
+    "romanian",
+    "루마니아어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "greek",
+   "name": "Greek",
+   "ko": "그리스어",
+   "code": "el",
+   "source": "multi-language",
+   "folder": "Greek (그리스어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "el",
+    "greek",
+    "그리스어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "czech",
+   "name": "Czech",
+   "ko": "체코어",
+   "code": "cs",
+   "source": "multi-language",
+   "folder": "Czech (체코어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "cs",
+    "czech",
+    "체코어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "swedish",
+   "name": "Swedish",
+   "ko": "스웨덴어",
+   "code": "sv",
+   "source": "multi-language",
+   "folder": "Swedish (스웨덴어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "sv",
+    "swedish",
+    "스웨덴어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "gujarati",
+   "name": "Gujarati",
+   "ko": "구자라트어",
+   "code": "gu",
+   "source": "multi-language",
+   "folder": "Gujarati (구자라트어)",
+   "font": "Noto Sans Gujarati",
+   "size": 56,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "gu",
+    "gujarati",
+    "구자라트어"
+   ],
+   "css_size": 54
+  },
+  {
+   "id": "kannada",
+   "name": "Kannada",
+   "ko": "칸나다어",
+   "code": "kn",
+   "source": "multi-language",
+   "folder": "Kannada (칸나다어)",
+   "font": "Noto Sans Kannada",
+   "size": 59,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "kannada",
+    "kn",
+    "칸나다어"
+   ],
+   "css_size": 51
+  },
+  {
+   "id": "malayalam",
+   "name": "Malayalam",
+   "ko": "말라얄람어",
+   "code": "ml",
+   "source": "multi-language",
+   "folder": "Malayalam (말라얄람어)",
+   "font": "Noto Sans Malayalam",
+   "size": 40,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "malayalam",
+    "ml",
+    "말라얄람어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "punjabi",
+   "name": "Punjabi",
+   "ko": "펀자브어",
+   "code": "pa",
+   "source": "multi-language",
+   "folder": "Punjabi (펀자브어)",
+   "font": "Noto Sans Gurmukhi",
+   "size": 50,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "pa",
+    "punjabi",
+    "펀자브어"
+   ],
+   "css_size": 55
+  },
+  {
+   "id": "hungarian",
+   "name": "Hungarian",
+   "ko": "헝가리어",
+   "code": "hu",
+   "source": "multi-language",
+   "folder": "Hungarian (헝가리어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "hu",
+    "hungarian",
+    "헝가리어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "kazakh",
+   "name": "Kazakh",
+   "ko": "카자흐어",
+   "code": "kk",
+   "source": "multi-language",
+   "folder": "Kazakh (카자흐어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "kazakh",
+    "kk",
+    "카자흐어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "swahili",
+   "name": "Swahili",
+   "ko": "스와힐리어",
+   "code": "sw",
+   "source": "multi-language",
+   "folder": "Swahili (스와힐리어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "sw",
+    "swahili",
+    "스와힐리어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "hausa",
+   "name": "Hausa",
+   "ko": "하우사어",
+   "code": "ha",
+   "source": "multi-language",
+   "folder": "Hausa (하우사어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "ha",
+    "hausa",
+    "하우사어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "serbian",
+   "name": "Serbian",
+   "ko": "세르비아어",
+   "code": "sr",
+   "source": "multi-language",
+   "folder": "Serbian (세르비아어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "serbian",
+    "sr",
+    "세르비아어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "bulgarian",
+   "name": "Bulgarian",
+   "ko": "불가리아어",
+   "code": "bg",
+   "source": "multi-language",
+   "folder": "Bulgarian (불가리아어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "bg",
+    "bulgarian",
+    "불가리아어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "norwegian",
+   "name": "Norwegian",
+   "ko": "노르웨이어",
+   "code": "no",
+   "source": "multi-language",
+   "folder": "Norwegian (노르웨이어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "no",
+    "norwegian",
+    "노르웨이어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "finnish",
+   "name": "Finnish",
+   "ko": "핀란드어",
+   "code": "fi",
+   "source": "multi-language",
+   "folder": "Finnish (핀란드어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "fi",
+    "finnish",
+    "핀란드어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "afrikaans",
+   "name": "Afrikaans",
+   "ko": "아프리칸스어",
+   "code": "af",
+   "source": "multi-language",
+   "folder": "Afrikaans (아프리칸스어)",
+   "font": "Inter",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "af",
+    "afrikaans",
+    "아프리칸스어"
+   ],
+   "css_size": 46
+  },
+  {
+   "id": "georgian",
+   "name": "Georgian",
+   "ko": "조지아어",
+   "code": "ka",
+   "source": "multi-language",
+   "folder": "Georgian (조지아어)",
+   "font": "Noto Sans Georgian Bold",
+   "size": 46,
+   "rtl": false,
+   "nospace": false,
+   "aliases": [
+    "georgian",
+    "ka",
+    "조지아어"
+   ],
+   "css_size": 48
+  }
+ ]
+}
